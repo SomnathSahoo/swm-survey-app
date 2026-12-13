@@ -31,10 +31,20 @@ import config
 import storage
 
 # ── বাংলা ফন্ট / Bengali font ────────────────────────────────────
-_FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                     "assets", "NotoSansBengali-Regular.ttf")
-if os.path.exists(_FONT):
-    LabelBase.register(DEFAULT_FONT, _FONT)          # গোটা অ্যাপে বাংলা ফন্ট
+# আগে অ্যাপের সঙ্গে দেওয়া ফন্ট খোঁজে; না পেলে অ্যান্ড্রয়েডের নিজের বাংলা ফন্ট
+# ব্যবহার করে (প্রায় সব ফোনেই থাকে)। তাই বিল্ডের সময় ফন্ট নামানো না গেলেও চলে।
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_FONT_CANDIDATES = [
+    os.path.join(_HERE, "assets", "NotoSansBengali-Regular.ttf"),
+    "/system/fonts/NotoSansBengali-Regular.ttf",
+    "/system/fonts/NotoSansBengaliUI-Regular.ttf",
+    "/system/fonts/NotoSerifBengali-Regular.ttf",
+    "/usr/share/fonts/truetype/noto/NotoSansBengali-Regular.ttf",   # কম্পিউটারে পরীক্ষার জন্য
+]
+for _f in _FONT_CANDIDATES:
+    if os.path.exists(_f):
+        LabelBase.register(DEFAULT_FONT, _f)         # গোটা অ্যাপে বাংলা ফন্ট
+        break
 
 KV = r'''
 #:import C config
