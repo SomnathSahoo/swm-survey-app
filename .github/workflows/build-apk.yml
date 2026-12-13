@@ -62,7 +62,7 @@ jobs:
             --volume "$HOME/.buildozer":/home/user/.buildozer \
             --volume "$GITHUB_WORKSPACE":/home/user/hostcwd \
             --entrypoint bash kivy/buildozer:latest -c \
-            'cd /home/user/hostcwd && python3 ci_fix_build.py buildozer && buildozer -v android debug'
+            'git config --global --add safe.directory "*"; cd /home/user/hostcwd && python3 ci_fix_build.py buildozer && buildozer -v android debug'
           sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE" "$HOME/.buildozer"
 
       - name: কী কী তৈরি হল / List output
