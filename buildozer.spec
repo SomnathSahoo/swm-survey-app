@@ -25,7 +25,8 @@ fullscreen = 0
 android.permissions = INTERNET,ACCESS_NETWORK_STATE,ACCESS_FINE_LOCATION,ACCESS_COARSE_LOCATION
 
 android.api = 34
-android.minapi = 23
+# Python 3.12 and the pinned NDK require Android 8.0 (API 26) or newer.
+android.minapi = 26
 android.ndk = 25b
 android.archs = arm64-v8a, armeabi-v7a
 android.allow_backup = True
