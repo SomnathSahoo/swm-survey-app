@@ -1,9 +1,8 @@
 # GitHub-এর সার্ভারেই APK তৈরি হবে — নিজের কম্পিউটারে কিছু বসাতে হবে না।
 # Build the APK on GitHub's servers; nothing to install locally.
 #
-# এই সংস্করণ buildozer-এর তৈরি Docker ইমেজ ব্যবহার করে, যাতে Android SDK, NDK,
-# Java ও buildozer আগে থেকেই ঠিকঠাক বসানো আছে — নিজে থেকে বসাতে গিয়ে যে
-# ভার্সনের গোলমাল হয়, সেটা এড়ানো যায়।
+# এখানে Kivy দলের তৈরি রেডিমেড Docker ইমেজ (kivy/buildozer) ব্যবহার করা হচ্ছে,
+# যাতে Android SDK, NDK, Java ও buildozer আগে থেকেই বসানো আছে।
 #
 # চালানোর নিয়ম: Actions ট্যাব → "Build APK" → Run workflow
 # শেষ হলে ওই পাতার নিচে Artifacts → swm-survey-apk
@@ -18,6 +17,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 120
 
     steps:
       - name: কোড নামানো / Checkout
@@ -30,26 +30,32 @@ jobs:
             https://raw.githubusercontent.com/notofonts/bengali/main/fonts/NotoSansBengali/hinted/ttf/NotoSansBengali-Regular.ttf
           ls -l assets/
 
-      - name: SDK/NDK ক্যাশ / Cache
+      - name: SDK/NDK ক্যাশ / Cache Android SDK
         uses: actions/cache@v4
         with:
-          path: .buildozer_global
+          path: ~/.buildozer
           key: buildozer-${{ hashFiles('buildozer.spec') }}
           restore-keys: buildozer-
 
       - name: APK তৈরি / Build debug APK
-        uses: ArtemSBulgakov/buildozer-action@v1
-        id: buildozer
-        with:
-          command: buildozer android debug
-          buildozer_version: stable
-          workdir: .
-          repository_root: .
+        run: |
+          mkdir -p "$HOME/.buildozer"
+          # ইমেজের ভিতরের ইউজার uid 1000, তাই ফোল্ডারের মালিকানা মিলিয়ে নেওয়া
+          sudo chown -R 1000:1000 "$HOME/.buildozer" "$GITHUB_WORKSPACE"
+          docker run --rm \
+            --volume "$HOME/.buildozer":/home/user/.buildozer \
+            --volume "$GITHUB_WORKSPACE":/home/user/hostcwd \
+            kivy/buildozer:latest android debug
+          sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE" "$HOME/.buildozer"
+
+      - name: কী কী তৈরি হল / List output
+        if: always()
+        run: ls -lR bin || echo "bin ফোল্ডার তৈরি হয়নি"
 
       - name: APK জমা / Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: swm-survey-apk
-          path: ${{ steps.buildozer.outputs.filename }}
+          path: bin/*.apk
           if-no-files-found: error
           retention-days: 30
