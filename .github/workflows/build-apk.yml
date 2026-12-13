@@ -23,12 +23,21 @@ jobs:
       - name: কোড নামানো / Checkout
         uses: actions/checkout@v4
 
+      # ফন্ট নামানো না গেলেও বিল্ড থামবে না — অ্যাপ তখন ফোনের নিজের বাংলা ফন্ট ব্যবহার করবে।
       - name: বাংলা ফন্ট নামানো / Download Bengali font
+        continue-on-error: true
         run: |
           mkdir -p assets
-          curl -L --fail -o assets/NotoSansBengali-Regular.ttf \
-            https://raw.githubusercontent.com/notofonts/bengali/main/fonts/NotoSansBengali/hinted/ttf/NotoSansBengali-Regular.ttf
-          ls -l assets/
+          FONT=assets/NotoSansBengali-Regular.ttf
+          URLS="https://raw.githubusercontent.com/notofonts/notofonts.github.io/main/fonts/NotoSansBengali/hinted/ttf/NotoSansBengali-Regular.ttf
+          https://raw.githubusercontent.com/google/fonts/main/ofl/notosansbengali/NotoSansBengali%5Bwdth%2Cwght%5D.ttf"
+          for u in $URLS; do
+            echo "চেষ্টা / trying: $u"
+            if curl -sL --fail -o "$FONT" "$u" && [ -s "$FONT" ]; then
+              echo "পাওয়া গেছে / downloaded"; break
+            fi
+          done
+          ls -l assets/ || true
 
       - name: SDK/NDK ক্যাশ / Cache Android SDK
         uses: actions/cache@v4
