@@ -29,6 +29,7 @@ jobs:
         run: |
           mkdir -p assets
           FONT=assets/NotoSansBengali-Regular.ttf
+          if [ -s "$FONT" ]; then echo "ফন্ট রিপোতেই আছে / already in repo"; exit 0; fi
           URLS="https://raw.githubusercontent.com/notofonts/notofonts.github.io/main/fonts/NotoSansBengali/hinted/ttf/NotoSansBengali-Regular.ttf
           https://raw.githubusercontent.com/google/fonts/main/ofl/notosansbengali/NotoSansBengali%5Bwdth%2Cwght%5D.ttf"
           for u in $URLS; do
@@ -49,12 +50,38 @@ jobs:
       - name: APK তৈরি / Build debug APK
         run: |
           mkdir -p "$HOME/.buildozer"
-          # ইমেজের ভিতরের ইউজার uid 1000, তাই ফোল্ডারের মালিকানা মিলিয়ে নেওয়া
-          sudo chown -R 1000:1000 "$HOME/.buildozer" "$GITHUB_WORKSPACE"
-          docker run --rm \
+
+          # buildozer-এর একটি সমস্যা সারানোর প্যাচ: সবচেয়ে "নতুন" build-tools হিসেবে
+          # rc/alpha/beta সংস্করণ বেছে নেয় (যেমন 38.0.0rc1), যা sdkmanager ইনস্টল
+          # করতে পারে না — ফলে aidl পাওয়া যায় না আর বিল্ড থেমে যায়।
+          cat > ci_fix_buildtools.py <<'PY'
+          import pathlib
+          import sys
+
+          import buildozer.targets.android as m
+
+          path = pathlib.Path(m.__file__)
+          src = path.read_text()
+          GUARD = "if any(t in version for t in ('rc', 'alpha', 'beta')):"
+          OLD = "            build_tools_versions.append(parse(version))"
+          NEW = "            " + GUARD + "\n                continue\n" + OLD
+
+          if GUARD in src:
+              print("already patched:", path)
+          elif OLD in src:
+              path.write_text(src.replace(OLD, NEW, 1))
+              print("patched:", path)
+          else:
+              print("WARNING: build-tools code not found:", path, file=sys.stderr)
+          PY
+
+          docker run --rm --user root \
+            --env HOME=/home/user \
             --volume "$HOME/.buildozer":/home/user/.buildozer \
             --volume "$GITHUB_WORKSPACE":/home/user/hostcwd \
-            kivy/buildozer:latest android debug
+            --entrypoint bash kivy/buildozer:latest -c \
+            'cd /home/user/hostcwd && python3 ci_fix_buildtools.py && buildozer -v android debug'
+
           sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE" "$HOME/.buildozer"
 
       - name: কী কী তৈরি হল / List output
