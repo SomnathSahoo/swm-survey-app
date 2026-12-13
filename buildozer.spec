@@ -1,0 +1,37 @@
+[app]
+
+# অ্যাপের নাম / app name
+title = SWM Survey Hariharpara
+package.name = swmsurvey
+package.domain = in.gov.wb.hariharpara
+
+source.dir = .
+source.include_exts = py,png,jpg,ttf,json,kv
+source.include_patterns = assets/*
+
+version = 1.0
+
+# প্রয়োজনীয় পাইথন প্যাকেজ / python requirements
+# openssl ও certifi না থাকলে https কাজ করবে না
+requirements = python3,kivy==2.3.0,openssl,certifi,plyer,android
+
+orientation = portrait
+fullscreen = 0
+
+# অনুমতি / Android permissions
+android.permissions = INTERNET,ACCESS_NETWORK_STATE,ACCESS_FINE_LOCATION,ACCESS_COARSE_LOCATION
+
+android.api = 34
+android.minapi = 23
+android.ndk = 25b
+android.archs = arm64-v8a, armeabi-v7a
+android.allow_backup = True
+android.accept_sdk_license = True
+
+# আইকন ও স্প্ল্যাশ বসাতে চাইলে assets-এ ছবি রেখে নিচের দুটি লাইন খুলে দিন
+# icon.filename = %(source.dir)s/assets/icon.png
+# presplash.filename = %(source.dir)s/assets/presplash.png
+
+[buildozer]
+log_level = 2
+warn_on_root = 0
