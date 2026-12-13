@@ -13,7 +13,10 @@ version = 1.0
 
 # প্রয়োজনীয় পাইথন প্যাকেজ / python requirements
 # openssl ও certifi না থাকলে https কাজ করবে না
-requirements = python3,kivy==2.3.0,openssl,certifi,plyer,android
+# Python 3.14 is not compatible with the project's Android 23/NDK r25b
+# toolchain (remote_debugging.c uses preadv/pwritev). Pin a supported release.
+# hostpython3 and python3 must use the same version.
+requirements = hostpython3==3.12.12,python3==3.12.12,kivy==2.3.0,openssl,certifi,plyer,android
 
 orientation = portrait
 fullscreen = 0
@@ -22,7 +25,8 @@ fullscreen = 0
 android.permissions = INTERNET,ACCESS_NETWORK_STATE,ACCESS_FINE_LOCATION,ACCESS_COARSE_LOCATION
 
 android.api = 34
-android.minapi = 23
+# Python 3.12 and the pinned NDK require Android 8.0 (API 26) or newer.
+android.minapi = 26
 android.ndk = 25b
 android.archs = arm64-v8a, armeabi-v7a
 android.allow_backup = True
