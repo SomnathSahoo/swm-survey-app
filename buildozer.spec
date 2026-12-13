@@ -15,11 +15,7 @@ version = 1.0
 # kivy-র সংস্করণ ইচ্ছে করেই লেখা হয়নি — python-for-android নিজের পরীক্ষিত
 # সংস্করণটাই নেবে (বর্তমান p4a-তে Kivy 2.3.1, যা Python 3.14-এর সঙ্গে চলে)।
 # হাতে পুরনো সংস্করণ (যেমন kivy==2.3.0) লিখলে কম্পাইল ভেঙে যায়।
-#
-# charset-normalizer ইচ্ছে করেই ৩.৪.৯-এ বাঁধা: ৩.৫.০ থেকে ওই প্যাকেজ PyPI-তে
-# Android-এর আলাদা wheel দেয়, যা p4a বসাতে পারে না
-# ("not a supported wheel on this platform")। ৩.৪.৯ শুধু সাধারণ wheel দেয়, তাই চলে।
-requirements = python3,kivy,openssl,certifi,plyer,android,charset-normalizer==3.4.9
+requirements = python3,kivy,openssl,certifi,plyer,android
 
 orientation = portrait
 fullscreen = 0
@@ -45,6 +41,10 @@ android.accept_sdk_license = True
 # আইকন ও স্প্ল্যাশ বসাতে চাইলে assets-এ ছবি রেখে নিচের দুটি লাইন খুলে দিন
 # icon.filename = %(source.dir)s/assets/icon.png
 # presplash.filename = %(source.dir)s/assets/presplash.png
+
+# p4a-র কোন শাখা ব্যবহার হবে — workflow এই শাখাটিই আগে নামিয়ে সারিয়ে রাখে,
+# তাই এখানে লেখা নামটি বদলাবেন না।
+p4a.branch = master
 
 [buildozer]
 log_level = 2
