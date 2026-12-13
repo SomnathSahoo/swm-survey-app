@@ -1,10 +1,12 @@
 # GitHub-এর সার্ভারেই APK তৈরি হবে — নিজের কম্পিউটারে কিছু বসাতে হবে না।
 # Build the APK on GitHub's servers; nothing to install locally.
 #
-# চালানোর নিয়ম / how to run:
-#   1. এই ফোল্ডারটা একটা GitHub repository-তে push করুন
-#   2. repo-র Actions ট্যাবে যান → "Build APK" → Run workflow
-#   3. ২০–৪০ মিনিট পরে নিচের Artifacts থেকে swm-survey-apk নামিয়ে নিন
+# এই সংস্করণ buildozer-এর তৈরি Docker ইমেজ ব্যবহার করে, যাতে Android SDK, NDK,
+# Java ও buildozer আগে থেকেই ঠিকঠাক বসানো আছে — নিজে থেকে বসাতে গিয়ে যে
+# ভার্সনের গোলমাল হয়, সেটা এড়ানো যায়।
+#
+# চালানোর নিয়ম: Actions ট্যাব → "Build APK" → Run workflow
+# শেষ হলে ওই পাতার নিচে Artifacts → swm-survey-apk
 
 name: Build APK
 
@@ -15,55 +17,39 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
 
     steps:
       - name: কোড নামানো / Checkout
         uses: actions/checkout@v4
 
-      - name: পাইথন বসানো / Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-
-      - name: দরকারি সফটওয়্যার / System packages
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq \
-            git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config \
-            zlib1g-dev libncurses-dev libffi-dev libssl-dev build-essential \
-            ccache libltdl-dev
-
       - name: বাংলা ফন্ট নামানো / Download Bengali font
         run: |
           mkdir -p assets
-          curl -L -o assets/NotoSansBengali-Regular.ttf \
+          curl -L --fail -o assets/NotoSansBengali-Regular.ttf \
             https://raw.githubusercontent.com/notofonts/bengali/main/fonts/NotoSansBengali/hinted/ttf/NotoSansBengali-Regular.ttf
           ls -l assets/
 
-      - name: Buildozer বসানো / Install Buildozer
-        run: |
-          python -m pip install --upgrade pip wheel setuptools
-          pip install buildozer==1.5.0 cython==0.29.36
-
-      - name: SDK/NDK ক্যাশ / Cache Android SDK
+      - name: SDK/NDK ক্যাশ / Cache
         uses: actions/cache@v4
         with:
-          path: |
-            ~/.buildozer
-            .buildozer
-          key: buildozer-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
-          restore-keys: buildozer-${{ runner.os }}-
+          path: .buildozer_global
+          key: buildozer-${{ hashFiles('buildozer.spec') }}
+          restore-keys: buildozer-
 
       - name: APK তৈরি / Build debug APK
-        run: |
-          export ANDROID_SDK_ROOT="$HOME/.buildozer/android/platform/android-sdk"
-          yes | buildozer -v android debug
+        uses: ArtemSBulgakov/buildozer-action@v1
+        id: buildozer
+        with:
+          command: buildozer android debug
+          buildozer_version: stable
+          workdir: .
+          repository_root: .
 
       - name: APK জমা / Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: swm-survey-apk
-          path: bin/*.apk
+          path: ${{ steps.buildozer.outputs.filename }}
           if-no-files-found: error
           retention-days: 30
